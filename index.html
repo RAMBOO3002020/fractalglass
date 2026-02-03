@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fractal Glass Parallax Effect | Rahul.K_</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/split-type"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+    
+
+</head>
+<body>
+    <nav>
+        <div>
+            <a href="#">&#8486; Rahul.K_</a>
+        </div>
+        
+        <div class="nav-links">
+        <a href="#">Experiments</a>
+        <a href="#">Objects</a>
+        <a href="#">Exhibits</a>
+        </div>
+    </nav>
+
+    <section class="horizontal-section">
+        <div class="horizontal-scroll-wrapper">
+            <div class="horizontal-content">
+                <!-- Hero Section as first panel -->
+                <div class="hero-panel">
+                    <img id="glassTexture" src="hero1.jpeg" alt="">
+                    <div class="hero-content">
+                        <h1>Designed for the space between silence and noise.</h1>
+                        <p>Developed by Rahul.K_</p>
+                    </div>
+                </div>
+
+                <!-- Second panel with text -->
+                <div class="text-panel">
+                    <img src="secondimage1.jpeg" alt="" class="floating-image img-1">
+                    <img src="secondimage2.jpeg" alt="" class="floating-image img-2">
+                    <img src="secondimage3.jpeg" alt="" class="floating-image img-3">
+                    
+                    <div class="text-content">
+                        <h1 class="reveal-text">Where innovation meets artistry in every pixel.</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <script>
+        // Initialize Lenis smooth scroll
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            smoothTouch: false,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Sync Lenis with GSAP ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
+
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+
+        gsap.ticker.lagSmoothing(0);
+
+        // Text reveal animation
+        window.addEventListener('DOMContentLoaded', () => {
+            // Split all text elements
+            const splitH1 = new SplitType('h1', { types: 'chars, words' });
+            const splitP = new SplitType('p', { types: 'chars, words' });
+            const splitNav = new SplitType('nav a', { types: 'chars' });
+
+            // Animate h1
+            gsap.from(splitH1.chars, {
+                opacity: 0,
+                y: 100,
+                rotateX: -90,
+                stagger: 0.02,
+                duration: 1,
+                ease: 'back.out(1.7)',
+                delay: 0.5
+            });
+
+            // Animate paragraph
+            gsap.from(splitP.chars, {
+                opacity: 0,
+                y: 50,
+                stagger: 0.015,
+                duration: 0.8,
+                ease: 'power3.out',
+                delay: 1.2
+            });
+
+            // Animate nav links
+            gsap.from(splitNav.chars, {
+                opacity: 0,
+                y: -30,
+                stagger: 0.03,
+                duration: 0.6,
+                ease: 'power2.out',
+                delay: 0.2
+            });
+
+            // Wait a bit to ensure everything is ready
+            setTimeout(() => {
+                // Horizontal scroll section
+                const horizontalContent = document.querySelector('.horizontal-content');
+
+                const horizontalScrollTween = gsap.to(horizontalContent, {
+                    x: () => -(horizontalContent.scrollWidth - window.innerWidth),
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: '.horizontal-section',
+                        start: 'top top',
+                        end: () => `+=${horizontalContent.scrollWidth}`,
+                        scrub: 1,
+                        pin: true,
+                        anticipatePin: 1,
+                        invalidateOnRefresh: true,
+                        markers: false, // Set to true for debugging
+                    }
+                });
+
+                // Animate second panel text when it comes into view
+                const splitH2 = new SplitType('.reveal-text', { types: 'chars, words' });
+                
+                gsap.from(splitH2.chars, {
+                    opacity: 0,
+                    y: 100,
+                    rotateX: -90,
+                    stagger: 0.02,
+                    duration: 1,
+                    ease: 'back.out(1.7)',
+                    scrollTrigger: {
+                        trigger: '.text-panel',
+                        start: 'left 70%',
+                        end: 'left 30%',
+                        toggleActions: 'play none none reverse',
+                        containerAnimation: horizontalScrollTween,
+                        markers: false,
+                    }
+                });
+
+                // Enhanced parallax effect for floating images with continuous movement
+                gsap.fromTo('.img-1', 
+                    {
+                        x: -200,
+                        y: -50,
+                        opacity: 0,
+                        rotation: -8,
+                        scale: 0.8
+                    },
+                    {
+                        x: 30,
+                        y: 20,
+                        opacity: 1,
+                        rotation: 2,
+                        scale: 1,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: '.text-panel',
+                            start: 'left 90%',
+                            end: 'left -10%',
+                            scrub: 1.5,
+                            containerAnimation: horizontalScrollTween,
+                        }
+                    }
+                );
+
+                gsap.fromTo('.img-2', 
+                    {
+                        x: -180,
+                        y: 60,
+                        opacity: 0,
+                        rotation: 5,
+                        scale: 0.85
+                    },
+                    {
+                        x: -30,
+                        y: -25,
+                        opacity: 1,
+                        rotation: -3,
+                        scale: 1,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: '.text-panel',
+                            start: 'left 85%',
+                            end: 'left -15%',
+                            scrub: 2,
+                            containerAnimation: horizontalScrollTween,
+                        }
+                    }
+                );
+
+                gsap.fromTo('.img-3', 
+                    {
+                        x: -160,
+                        y: -30,
+                        opacity: 0,
+                        rotation: -5,
+                        scale: 0.9
+                    },
+                    {
+                        x: 20,
+                        y: 15,
+                        opacity: 1,
+                        rotation: 4,
+                        scale: 1,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: '.text-panel',
+                            start: 'left 88%',
+                            end: 'left -12%',
+                            scrub: 1.8,
+                            containerAnimation: horizontalScrollTween,
+                        }
+                    }
+                );
+
+                // Add subtle mouse-based parallax to images in second section
+                const textPanel = document.querySelector('.text-panel');
+                
+                if (textPanel) {
+                    textPanel.addEventListener('mousemove', (e) => {
+                        const rect = textPanel.getBoundingClientRect();
+                        const mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+                        const mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+                        gsap.to('.img-1', {
+                            xPercent: mouseX * 3,
+                            yPercent: mouseY * 3,
+                            duration: 1.2,
+                            ease: 'power2.out',
+                            overwrite: 'auto'
+                        });
+
+                        gsap.to('.img-2', {
+                            xPercent: mouseX * -2.5,
+                            yPercent: mouseY * -2.5,
+                            duration: 1.5,
+                            ease: 'power2.out',
+                            overwrite: 'auto'
+                        });
+
+                        gsap.to('.img-3', {
+                            xPercent: mouseX * 2,
+                            yPercent: mouseY * 2,
+                            duration: 1.3,
+                            ease: 'power2.out',
+                            overwrite: 'auto'
+                        });
+                    });
+
+                    textPanel.addEventListener('mouseleave', () => {
+                        gsap.to('.floating-image', {
+                            xPercent: 0,
+                            yPercent: 0,
+                            duration: 0.8,
+                            ease: 'power2.out'
+                        });
+                    });
+                }
+
+                ScrollTrigger.refresh();
+            }, 100);
+        });
+    </script>
+   
+    <script type="module" src="script.js"></script>
+   
+</body>
+</html>
